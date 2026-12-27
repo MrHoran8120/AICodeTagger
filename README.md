@@ -9,7 +9,8 @@ Tagged AI code earns no credit for complexity, though integration and explanatio
 ## What it does
 
 - Wraps a selection of AI-generated code in `AI-ASSISTED START` / `AI-ASSISTED END` comments, matched to the file's language (`//`, `#`, `--`, `<!-- -->`, or `/* */`).
-- Logs one row per tagged block — student code, AI engine, prompt, description, file, timestamp — to `ai-log.csv` in the project root.
+- Logs one row per tagged block — student code, AI engine, prompt, description, file, timestamp, commit hash, understanding notes — to `ai-log.csv` in the project root.
+- Tags the selection with `Ctrl+Alt+T` (`Cmd+Option+T` on a Mac), and logs explanation-only AI use without wrapping any code.
 - Lets students edit or remove a tag later, and validate that every tag in the code matches a row in the CSV (and vice versa).
 
 ## Get started

@@ -3,7 +3,7 @@
 ## Tagging AI-generated code
 
 1. Select the pasted AI-generated code in the editor.
-2. Run **Tag AI Code** — right-click the selection and choose it from the context menu, or open the Command Palette (`Ctrl+Shift+P`) and search for it. You can assign your own keyboard shortcut for it under File → Preferences → Keyboard Shortcuts if you want one.
+2. Run **Tag AI Code** — right-click the selection and choose it from the context menu, or open the Command Palette (`Ctrl+Shift+P`) and search for it. Or press `Ctrl+Alt+T` (`Cmd+Option+T` on a Mac); you can change the shortcut under File → Preferences → Keyboard Shortcuts.
 3. Fill in the form:
 
    | Field | Notes |
@@ -71,12 +71,12 @@ Run **Validate AI Tags** from the Command Palette. It checks the whole project a
 
 - any start comment without a matching end comment (or vice versa),
 - any tag in your code that has no row in `ai-log.csv`,
-- any row in `ai-log.csv` that has no matching tag in the code.
+- any row in `ai-log.csv` that has no matching tag in the code (explanation-only rows are skipped).
 
 Results appear in the **"AI Tagger"** output channel (View → Output, then select "AI Tagger" from the dropdown). If everything's consistent, it just says "All AI tags are valid."
 
 ## Notes and limits
 
 - The prompt field is a single-line input box — keep it brief, or jot a short summary rather than pasting the full prompt text.
-- Line numbers aren't recorded in `ai-log.csv` — only the tag, your details, the file, and a timestamp. The tag itself (e.g. `AI-2027-001`) is what uniquely identifies a block; use it to find things, not line position.
+- Line numbers aren't recorded in `ai-log.csv` — only the tag, your details, the file, a timestamp, the commit hash and your notes. The tag itself (e.g. `AI-2027-001`) is what uniquely identifies a block; use it to find things, not line position.
 - `ai-log.csv` is a plain CSV file — it opens fine in Excel or any text editor, and sits in your repo alongside your commit history.

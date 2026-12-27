@@ -26,7 +26,7 @@ The extension is installed per VS Code profile, so once installed it's available
 
 ## Teacher setup (optional)
 
-To save students from typing their name and AI engine every time, pre-fill them in a starter project's `.vscode/settings.json`:
+To save students from typing their student code and AI engine every time, pre-fill them in a starter project's `.vscode/settings.json`:
 
 ```json
 {
@@ -35,7 +35,7 @@ To save students from typing their name and AI engine every time, pre-fill them 
 }
 ```
 
-Leave `aiTagger.studentCode` blank (each student should fill in their own name) and set `aiTagger.defaultEngine` to whichever AI tool your class is standardised on, or leave it blank too if students use a mix.
+Leave `aiTagger.studentCode` blank (each student should fill in their own code) and set `aiTagger.defaultEngine` to whichever AI tool your class is standardised on, or leave it blank too if students use a mix.
 
 ## Updating
 
