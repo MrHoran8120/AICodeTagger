@@ -44,12 +44,12 @@ export function getCommentStyle(languageId: string): CommentStyle | undefined {
 
 export function formatStartComment(style: CommentStyle, tag: string): string {
   return style.kind === 'line'
-    ? `${style.prefix} AI-START ${tag}`
-    : `${style.start} AI-START ${tag} ${style.end}`;
+    ? `${style.prefix} AI-ASSISTED START | ID: ${tag}`
+    : `${style.start} AI-ASSISTED START | ID: ${tag} ${style.end}`;
 }
 
 export function formatEndComment(style: CommentStyle, tag: string): string {
   return style.kind === 'line'
-    ? `${style.prefix} AI-END ${tag}`
-    : `${style.start} AI-END ${tag} ${style.end}`;
+    ? `${style.prefix} AI-ASSISTED END | ID: ${tag}`
+    : `${style.start} AI-ASSISTED END | ID: ${tag} ${style.end}`;
 }

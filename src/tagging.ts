@@ -1,5 +1,6 @@
-const START_PATTERN = /AI-START\s+(AI-\d+)/;
-const END_PATTERN = /AI-END\s+(AI-\d+)/;
+// Matches the policy format and the older AI-START / AI-END tags from 1.0.0.
+const START_PATTERN = /(?:AI-ASSISTED START\s*\|\s*ID:|AI-START)\s+(AI-(?:\d{4}-)?\d+)/;
+const END_PATTERN = /(?:AI-ASSISTED END\s*\|\s*ID:|AI-END)\s+(AI-(?:\d{4}-)?\d+)/;
 
 export interface TagMarker {
   tag: string;

@@ -8,31 +8,44 @@
 
    | Field | Notes |
    | --- | --- |
-   | Student name | Pre-filled if your teacher set it up; otherwise type it in. |
+   | Student code | Your code, not your name. Pre-filled if your teacher set it up. |
    | AI engine | Pick from ChatGPT, Claude, Copilot, Gemini, or Other (type a custom name). |
    | Prompt | The prompt you used to generate the code. |
    | Description | A short note on what the code does. |
+   | Understanding notes | How it works, in your own words. You can add this later. |
 
    Pressing `Esc` at any step cancels the whole thing — nothing is inserted and nothing is logged.
-4. The extension wraps your selection in a comment pair carrying a tag number, such as `AI-1001`:
+4. The extension wraps your selection in a comment pair carrying an ID:
 
    ```python
-   # AI-START AI-1001
+   # AI-ASSISTED START | ID: AI-2027-001
    def rotate_slide(index, direction):
        ...
-   # AI-END AI-1001
+   # AI-ASSISTED END | ID: AI-2027-001
    ```
 
-   Tag numbers always go up (`AI-1001`, `AI-1002`, ...) and never repeat.
-5. A row is appended to `ai-log.csv` in the project root (created automatically if it doesn't exist yet), recording the tag, your details, and which file it's in.
+   ID numbers always go up (`001`, `002`, ...) across the whole project.
+5. A row is appended to `ai-log.csv` in the project root (created automatically if it doesn't exist yet).
 
 Tagged blocks get a subtle highlight in the editor so you can see at a glance what's AI-generated.
+
+### Keyboard shortcut
+
+Select the code and press `Ctrl+Alt+T` (`Cmd+Option+T` on a Mac).
+
+### Adding the commit hash
+
+After you commit, run **Edit AI Tag** on the block and paste the commit hash in the last box.
+
+### Explanation-only use
+
+If AI only explained something and none of its code is in your work, run **Log Explanation-Only AI Use** from the Command Palette.
 
 ### When tagging is refused
 
 - **No selection** — select the code first.
-- **Unsupported file type** — JSON, plain text, Markdown, and similar files can't be tagged, since a comment there could break the file or wouldn't be recognised as one.
-- **Overlapping an existing tag** — you can't tag a selection that overlaps a block that's already tagged (no nested tags).
+- **Unsupported file type** — JSON, plain text, Markdown, and similar files can't be tagged.
+- **Overlapping an existing tag** — nested tags aren't allowed.
 
 ### Supported languages
 
@@ -56,7 +69,7 @@ Put your cursor inside a tagged block (or pick it from the Command Palette list)
 
 Run **Validate AI Tags** from the Command Palette. It checks the whole project and reports:
 
-- any `AI-START` without a matching `AI-END` (or vice versa),
+- any start comment without a matching end comment (or vice versa),
 - any tag in your code that has no row in `ai-log.csv`,
 - any row in `ai-log.csv` that has no matching tag in the code.
 
@@ -65,5 +78,5 @@ Results appear in the **"AI Tagger"** output channel (View → Output, then sele
 ## Notes and limits
 
 - The prompt field is a single-line input box — keep it brief, or jot a short summary rather than pasting the full prompt text.
-- Line numbers aren't recorded in `ai-log.csv` — only the tag, your details, the file, and a timestamp. The tag itself (e.g. `AI-1001`) is what uniquely identifies a block; use it to find things, not line position.
+- Line numbers aren't recorded in `ai-log.csv` — only the tag, your details, the file, and a timestamp. The tag itself (e.g. `AI-2027-001`) is what uniquely identifies a block; use it to find things, not line position.
 - `ai-log.csv` is a plain CSV file — it opens fine in Excel or any text editor, and sits in your repo alongside your commit history.

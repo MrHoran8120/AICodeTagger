@@ -93,15 +93,29 @@ function rowsToLog(rows: string[][]): AiLogRow[] {
       const idx = indexOf(col);
       return idx >= 0 && idx < cells.length ? cells[idx] : '';
     };
-    result.push({
+    const row: AiLogRow = {
       tag: get('tag'),
-      student_name: get('student_name'),
+      // Logs written by 1.0.0 called this column student_name.
+      student_code: get('student_code') || get('student_name'),
       engine: get('engine'),
       prompt: get('prompt'),
       description: get('description'),
       file: get('file'),
       timestamp: get('timestamp'),
+      commit_hash: get('commit_hash'),
+      notes: get('notes'),
+    };
+    const known = new Set<string>([...AI_LOG_COLUMNS, 'student_name']);
+    const extra: Record<string, string> = {};
+    header.forEach((col, i) => {
+      if (col && !known.has(col)) {
+        extra[col] = cells[i] ?? '';
+      }
     });
+    if (Object.keys(extra).length > 0) {
+      row.extra = extra;
+    }
+    result.push(row);
   }
   return result;
 }
@@ -115,9 +129,15 @@ export function parseLog(text: string): AiLogRow[] {
 }
 
 export function serializeLog(rows: AiLogRow[]): string {
-  const lines = [csvRow(AI_LOG_COLUMNS)];
+  const extraColumns = [...new Set(rows.flatMap((r) => Object.keys(r.extra ?? {})))];
+  const lines = [csvRow([...AI_LOG_COLUMNS, ...extraColumns])];
   for (const row of rows) {
-    lines.push(csvRow(AI_LOG_COLUMNS.map((col) => row[col])));
+    lines.push(
+      csvRow([
+        ...AI_LOG_COLUMNS.map((col) => String(row[col] ?? '')),
+        ...extraColumns.map((col) => row.extra?.[col] ?? ''),
+      ])
+    );
   }
   return lines.join(NEWLINE) + NEWLINE;
 }

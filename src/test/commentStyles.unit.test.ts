@@ -37,12 +37,12 @@ test('unsupported languages return undefined', () => {
 
 test('formatStartComment/formatEndComment for line style', () => {
   const style = getCommentStyle('python')!;
-  assert.equal(formatStartComment(style, 'AI-1001'), '# AI-START AI-1001');
-  assert.equal(formatEndComment(style, 'AI-1001'), '# AI-END AI-1001');
+  assert.equal(formatStartComment(style, 'AI-1001'), '# AI-ASSISTED START | ID: AI-1001');
+  assert.equal(formatEndComment(style, 'AI-1001'), '# AI-ASSISTED END | ID: AI-1001');
 });
 
 test('formatStartComment/formatEndComment for block style', () => {
   const style = getCommentStyle('html')!;
-  assert.equal(formatStartComment(style, 'AI-1001'), '<!-- AI-START AI-1001 -->');
-  assert.equal(formatEndComment(style, 'AI-1001'), '<!-- AI-END AI-1001 -->');
+  assert.equal(formatStartComment(style, 'AI-1001'), '<!-- AI-ASSISTED START | ID: AI-1001 -->');
+  assert.equal(formatEndComment(style, 'AI-1001'), '<!-- AI-ASSISTED END | ID: AI-1001 -->');
 });

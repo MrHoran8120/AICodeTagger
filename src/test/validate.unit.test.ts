@@ -6,12 +6,14 @@ import { AiLogRow } from '../types';
 function row(tag: string, file = 'src/a.py'): AiLogRow {
   return {
     tag,
-    student_name: 'Sam',
+    student_code: 'Sam',
     engine: 'Claude',
     prompt: 'p',
     description: 'd',
     file,
     timestamp: '2026-10-05T10:42:11',
+    commit_hash: '',
+    notes: '',
   };
 }
 
@@ -49,4 +51,8 @@ test('reports a CSV row with no matching tag in code', () => {
 
 test('handles an empty workspace and empty CSV with no problems', () => {
   assert.deepEqual(validateTags([], []), []);
+});
+
+test('does not expect code for an explanation-only row', () => {
+  assert.deepEqual(validateTags([], [{ ...row('AI-2027-003'), description: 'explanation only' }]), []);
 });

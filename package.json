@@ -2,7 +2,7 @@
   "name": "AICodeTagger",
   "displayName": "AI Code Tagger",
   "description": "Tag AI-generated code on paste and log it to ai-log.csv for teacher review.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "AICodeTagger",
   "engines": {
     "vscode": "^1.90.0"
@@ -29,6 +29,10 @@
       {
         "command": "aiTagger.validate",
         "title": "Validate AI Tags"
+      },
+      {
+        "command": "aiTagger.logExplanation",
+        "title": "Log Explanation-Only AI Use"
       }
     ],
     "menus": {
@@ -61,16 +65,19 @@
         },
         {
           "command": "aiTagger.validate"
+        },
+        {
+          "command": "aiTagger.logExplanation"
         }
       ]
     },
     "configuration": {
       "title": "AI Code Tagger",
       "properties": {
-        "aiTagger.studentName": {
+        "aiTagger.studentCode": {
           "type": "string",
           "default": "",
-          "description": "Pre-fills the student name field when tagging AI code."
+          "description": "Pre-fills the student code when tagging AI code."
         },
         "aiTagger.defaultEngine": {
           "type": "string",
@@ -86,7 +93,15 @@
           "description": "Pre-selects the AI engine in the tagging form."
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "aiTagger.tag",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t",
+        "when": "editorTextFocus && editorHasSelection"
+      }
+    ]
   },
   "scripts": {
     "compile": "node esbuild.js",

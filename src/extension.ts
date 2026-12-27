@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { tagAiCode, editAiTag, removeAiTag, validateAiTags, outputChannel } from './commands';
+import { tagAiCode, editAiTag, removeAiTag, validateAiTags, logExplanationOnly, outputChannel } from './commands';
 import { createAiTagDecorationType, updateAiTagDecorations } from './decorations';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -8,7 +8,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('aiTagger.tag', tagAiCode),
     vscode.commands.registerCommand('aiTagger.edit', editAiTag),
     vscode.commands.registerCommand('aiTagger.remove', removeAiTag),
-    vscode.commands.registerCommand('aiTagger.validate', validateAiTags)
+    vscode.commands.registerCommand('aiTagger.validate', validateAiTags),
+    vscode.commands.registerCommand('aiTagger.logExplanation', logExplanationOnly)
   );
 
   const decorationType = createAiTagDecorationType();

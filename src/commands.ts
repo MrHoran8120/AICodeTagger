@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { AiLogRow } from './types';
+import { AiLogRow, EXPLANATION_ONLY, isExplanationOnly } from './types';
 import { getCommentStyle, formatStartComment, formatEndComment } from './commentStyles';
 import { findOverlappingBlocks, findBlockAtLine, findTagMarkers, pairTagBlocks, TaggedBlock } from './tagging';
-import { getNextTagNumber } from './tagNumbering';
+import { getNextTag } from './tagNumbering';
 import { promptForTagForm } from './form';
 import { validateTags, FileText } from './validate';
 import { getWorkspaceFolder, relativeToWorkspace, leadingWhitespace, nowIso } from './util';
@@ -72,11 +72,10 @@ export async function tagAiCode(): Promise<void> {
   const config = vscode.workspace.getConfiguration('aiTagger');
   const rows = await readLogRows(folder);
   const codeTagNumbers = findTagMarkers(docText).map((m) => m.tag);
-  const nextNumber = getNextTagNumber(rows, codeTagNumbers);
-  const tag = `AI-${nextNumber}`;
+  const tag = getNextTag(rows, codeTagNumbers, new Date().getFullYear());
 
   const form = await promptForTagForm({
-    studentName: config.get<string>('studentName', ''),
+    studentCode: config.get<string>('studentCode', ''),
     engine: config.get<string>('defaultEngine', ''),
   });
   if (!form) {
@@ -102,12 +101,14 @@ export async function tagAiCode(): Promise<void> {
 
   const row: AiLogRow = {
     tag,
-    student_name: form.studentName,
+    student_code: form.studentCode,
     engine: form.engine,
     prompt: form.prompt,
     description: form.description,
     file: relativeToWorkspace(folder, editor.document.uri),
     timestamp: nowIso(),
+    commit_hash: '',
+    notes: form.notes,
   };
 
   await appendLogRow(folder, row);
@@ -169,12 +170,17 @@ export async function editAiTag(): Promise<void> {
   }
   const { tag, row, folder } = resolved;
 
-  const form = await promptForTagForm({
-    studentName: row.student_name,
-    engine: row.engine,
-    prompt: row.prompt,
-    description: row.description,
-  });
+  const form = await promptForTagForm(
+    {
+      studentCode: row.student_code,
+      engine: row.engine,
+      prompt: row.prompt,
+      description: row.description,
+      notes: row.notes,
+      commitHash: row.commit_hash,
+    },
+    true
+  );
   if (!form) {
     return;
   }
@@ -184,13 +190,15 @@ export async function editAiTag(): Promise<void> {
     : row.file;
 
   const updated: AiLogRow = {
+    ...row,
     tag,
-    student_name: form.studentName,
+    student_code: form.studentCode,
     engine: form.engine,
     prompt: form.prompt,
     description: form.description,
     file,
-    timestamp: row.timestamp,
+    commit_hash: form.commitHash,
+    notes: form.notes,
   };
 
   await updateLogRow(folder, tag, updated);
@@ -251,6 +259,12 @@ export async function removeAiTag(): Promise<void> {
     return;
   }
 
+  if (isExplanationOnly(row)) {
+    await removeLogRow(folder, tag);
+    vscode.window.showInformationMessage(`Removed ${tag}`);
+    return;
+  }
+
   let editor = resolved.editor;
   let block = resolved.block;
   if (!editor || !block) {
@@ -284,7 +298,7 @@ async function collectWorkspaceFiles(folder: vscode.WorkspaceFolder): Promise<Fi
     try {
       const bytes = await vscode.workspace.fs.readFile(uri);
       const text = decoder.decode(bytes);
-      if (text.includes('AI-START') || text.includes('AI-END')) {
+      if (/AI-(ASSISTED )?(START|END)/.test(text)) {
         files.push({ file: relativeToWorkspace(folder, uri), text });
       }
     } catch {
@@ -319,4 +333,52 @@ export async function validateAiTags(): Promise<void> {
   vscode.window.showWarningMessage(
     `AI Tagger found ${problems.length} issue(s). See the "AI Tagger" output channel.`
   );
+}
+
+/** Adds a log row for AI used only to explain something, where no code is wrapped. */
+export async function logExplanationOnly(): Promise<void> {
+  const folder = await pickWorkspaceFolder();
+  if (!folder) {
+    return;
+  }
+  const config = vscode.workspace.getConfiguration('aiTagger');
+  const ask = (prompt: string, value = '') =>
+    vscode.window.showInputBox({
+      title: 'Log Explanation-Only AI Use',
+      prompt,
+      value,
+      ignoreFocusOut: true,
+      validateInput: (v) => (v.trim() ? undefined : 'Required'),
+    });
+
+  const studentCode = await ask('Student code (not your name)', config.get<string>('studentCode', ''));
+  if (studentCode === undefined) {
+    return;
+  }
+  const engine = await ask('AI engine', config.get<string>('defaultEngine', ''));
+  if (engine === undefined) {
+    return;
+  }
+  const prompt = await ask('What did you ask?');
+  if (prompt === undefined) {
+    return;
+  }
+  const notes = await ask('What did you learn?');
+  if (notes === undefined) {
+    return;
+  }
+
+  const tag = getNextTag(await readLogRows(folder), [], new Date().getFullYear());
+  await appendLogRow(folder, {
+    tag,
+    student_code: studentCode,
+    engine,
+    prompt,
+    description: EXPLANATION_ONLY,
+    file: '',
+    timestamp: nowIso(),
+    commit_hash: '',
+    notes,
+  });
+  vscode.window.showInformationMessage(`Logged as ${tag}`);
 }

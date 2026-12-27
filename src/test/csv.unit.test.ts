@@ -48,12 +48,14 @@ test('parseLog returns [] for empty content', () => {
 function sampleRow(overrides: Partial<AiLogRow> = {}): AiLogRow {
   return {
     tag: 'AI-1001',
-    student_name: 'Sam Lee',
+    student_code: 'Sam Lee',
     engine: 'Claude',
     prompt: 'Make an image carousel',
     description: 'Image carousel for the gallery page',
     file: 'src/gallery.js',
     timestamp: '2026-10-05T10:42:11',
+    commit_hash: '',
+    notes: '',
     ...overrides,
   };
 }
@@ -73,7 +75,7 @@ test('appendRowText adds a header when the file is empty', () => {
   const parsed = parseLog(text);
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].tag, 'AI-1001');
-  assert.ok(text.startsWith('tag,student_name,engine,prompt,description,file,timestamp'));
+  assert.ok(text.startsWith('tag,student_code,engine,prompt,description,file,timestamp,commit_hash,notes'));
 });
 
 test('appendRowText appends without duplicating the header', () => {
@@ -104,4 +106,12 @@ test('removeRowText removes only the matching row', () => {
   const parsed = parseLog(updated);
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].tag, 'AI-1002');
+});
+
+test('reads a 1.0.0 log and keeps hand-added columns when rewriting', () => {
+  const old = 'tag,student_name,engine,prompt,description,file,timestamp,mine\nAI-1001,123,Claude,p,d,a.py,t,keep me\n';
+  const text = appendRowText(old, sampleRow({ tag: 'AI-2027-001' }));
+  const parsed = parseLog(text);
+  assert.equal(parsed[0].student_code, '123');
+  assert.equal(parsed[0].extra?.mine, 'keep me');
 });

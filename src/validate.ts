@@ -1,4 +1,4 @@
-import { AiLogRow } from './types';
+import { AiLogRow, isExplanationOnly } from './types';
 import { findTagMarkers, pairTagBlocks } from './tagging';
 
 export interface FileText {
@@ -7,7 +7,7 @@ export interface FileText {
 }
 
 /**
- * Cross-checks AI-START/AI-END markers found across workspace files against ai-log.csv rows.
+ * Cross-checks AI wrapper markers found across workspace files against ai-log.csv rows.
  * Pure function (no vscode dependency) so it can be unit tested directly.
  */
 export function validateTags(files: FileText[], csvRows: AiLogRow[]): string[] {
@@ -33,13 +33,15 @@ export function validateTags(files: FileText[], csvRows: AiLogRow[]): string[] {
   }
 
   const csvTags = new Set(csvRows.map((r) => r.tag));
+  // "Explanation only" entries have no code to wrap.
+  const needCode = new Set(csvRows.filter((r) => !isExplanationOnly(r)).map((r) => r.tag));
 
   for (const tag of codeTags) {
     if (!csvTags.has(tag)) {
       problems.push(`${tag} is tagged in code but has no row in ai-log.csv.`);
     }
   }
-  for (const tag of csvTags) {
+  for (const tag of needCode) {
     if (!codeTags.has(tag)) {
       problems.push(`${tag} has a row in ai-log.csv but was not found in code.`);
     }

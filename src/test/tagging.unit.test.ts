@@ -69,3 +69,8 @@ test('findBlockAtLine finds the enclosing block for a cursor line', () => {
   assert.equal(block!.tag, 'AI-1001');
   assert.equal(findBlockAtLine(SAMPLE, 5), undefined);
 });
+
+test('finds policy-format markers', () => {
+  const text = '-- AI-ASSISTED START | ID: AI-2027-002\nSELECT 1;\n-- AI-ASSISTED END | ID: AI-2027-002';
+  assert.deepEqual(pairTagBlocks(findTagMarkers(text)).blocks, [{ tag: 'AI-2027-002', startLine: 0, endLine: 2 }]);
+});
